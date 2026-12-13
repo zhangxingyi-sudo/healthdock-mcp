@@ -1,0 +1,20 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.zhangxingyi-sudo/healthdock",
+  "description": "Launcher for HealthDock's local Apple Health MCP server on macOS. Your data stays on your Mac.",
+  "repository": {
+    "url": "https://github.com/zhangxingyi-sudo/healthdock-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "healthdock-mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

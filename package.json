@@ -1,0 +1,44 @@
+{
+  "name": "healthdock-mcp",
+  "version": "0.1.0",
+  "description": "Launcher for HealthDock's local Apple Health MCP server on macOS. Your data stays on your Mac.",
+  "mcpName": "io.github.zhangxingyi-sudo/healthdock",
+  "type": "module",
+  "license": "MIT",
+  "author": "HealthDock <support@gethealthdock.com>",
+  "bin": {
+    "healthdock-mcp": "bin/healthdock-mcp.js"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhangxingyi-sudo/healthdock-mcp.git"
+  },
+  "homepage": "https://gethealthdock.com/en/apple-health-mcp/",
+  "bugs": {
+    "email": "support@gethealthdock.com"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "apple-health",
+    "healthkit",
+    "health",
+    "claude",
+    "cursor",
+    "codex",
+    "macos"
+  ]
+}

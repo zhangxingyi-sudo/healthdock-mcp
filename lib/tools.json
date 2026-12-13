@@ -1,0 +1,1692 @@
+{
+  "appVersion": "1.3.1",
+  "tools": [
+    {
+      "description": "Call this first to retrieve the user's ready-made health context summary (same source as context.md): recent 7d/30d/90d averages vs. personal baseline, unusual days in the last 14 days, recent life events and active goal progress (when present), yearly summaries, and last 30 days of workouts. Units follow DATA.md (blood oxygen spo2_pct is in percent, e.g., 96.5; heart rate in bpm; HRV in ms; sleep in minutes/hours). Missing values mean no record was synced, never 0. Read-only and non-diagnostic.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "language": {
+            "description": "Optional output language ('zh-Hans' or 'en'). Defaults to the user's configured HealthDock export language.",
+            "enum": [
+              "zh-Hans",
+              "en"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "get_health_context",
+      "outputSchema": {
+        "properties": {
+          "context": {
+            "description": "Markdown health summary identical to context.md",
+            "type": "string"
+          },
+          "data_through": {
+            "description": "Latest recorded YYYY-MM-DD date on or before today (omitted if no data)",
+            "type": "string"
+          },
+          "generated_at": {
+            "description": "ISO-8601 local generation timestamp",
+            "type": "string"
+          }
+        },
+        "required": [
+          "context",
+          "generated_at"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Use when inspecting a specific calendar day (YYYY-MM-DD). Returns all daily summary metrics matching daily/*.json plus heart_rate_max_at (earliest matching raw HR sample timestamp, omitted if no match), sleep_sessions (18:00 prev day to 12:00 window; daytime naps 12:00-18:00 excluded), workouts, has_ecg, and when present, life events and auto-evaluated goal statuses for that date. Units: spo2_pct is percent (e.g. 96.5), heart rate bpm, HRV ms, weight kg, sleep/exercise min. A missing field means no record exists, never 0. Future dates return note='future_date' with empty metrics.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "description": "Target local calendar date in YYYY-MM-DD format.",
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date"
+        ],
+        "type": "object"
+      },
+      "name": "get_day_detail",
+      "outputSchema": {
+        "properties": {
+          "active_kcal": {
+            "description": "Daily active energy burned (kcal); partial for today",
+            "type": "number"
+          },
+          "awake_count": {
+            "description": "Number of merged awake stretches between sleep_start and sleep_end",
+            "type": "integer"
+          },
+          "awake_min": {
+            "description": "Merged awake duration between sleep_start and sleep_end (min)",
+            "type": "number"
+          },
+          "bp_dia": {
+            "description": "Daily diastolic blood pressure average (mmHg)",
+            "type": "number"
+          },
+          "bp_sys": {
+            "description": "Daily systolic blood pressure average (mmHg)",
+            "type": "number"
+          },
+          "core_min": {
+            "description": "Merged core sleep duration (min)",
+            "type": "number"
+          },
+          "date": {
+            "description": "Civil calendar date YYYY-MM-DD",
+            "type": "string"
+          },
+          "daylight_min": {
+            "description": "Daily time in daylight total (min)",
+            "type": "number"
+          },
+          "deep_min": {
+            "description": "Merged deep sleep duration (min)",
+            "type": "number"
+          },
+          "events": {
+            "description": "Non-deleted life events covering this date (omitted when none)",
+            "items": {
+              "properties": {
+                "created_at": {
+                  "description": "ISO-8601 local creation timestamp",
+                  "type": "string"
+                },
+                "date": {
+                  "description": "Event start date in YYYY-MM-DD (export timezone)",
+                  "type": "string"
+                },
+                "end_date": {
+                  "description": "Optional inclusive end date YYYY-MM-DD for multi-day events",
+                  "type": "string"
+                },
+                "id": {
+                  "description": "Unique event ID (e.g. evt_20261121_7f3a9c2b)",
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "alcohol",
+                    "illness",
+                    "travel",
+                    "medication",
+                    "training",
+                    "stress",
+                    "caffeine",
+                    "meal",
+                    "other"
+                  ],
+                  "type": "string"
+                },
+                "note": {
+                  "description": "Optional detail note (<= 1000 chars)",
+                  "type": "string"
+                },
+                "source": {
+                  "enum": [
+                    "agent",
+                    "user",
+                    "app"
+                  ],
+                  "type": "string"
+                },
+                "time": {
+                  "description": "Optional local clock time HH:MM",
+                  "type": "string"
+                },
+                "title": {
+                  "description": "Short event summary (<= 120 chars)",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "date",
+                "kind",
+                "title",
+                "source",
+                "created_at"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "exercise_min": {
+            "description": "Daily Apple Exercise minutes (min); partial for today",
+            "type": "number"
+          },
+          "generated_at": {
+            "description": "ISO-8601 local generation timestamp",
+            "type": "string"
+          },
+          "goal_statuses": {
+            "description": "Auto-evaluated active goal statuses for this date (omitted when no active auto-evaluated goals)",
+            "items": {
+              "properties": {
+                "achieved": {
+                  "description": "Whether the goal was achieved on this day (omitted when metric is missing)",
+                  "type": "boolean"
+                },
+                "actual": {
+                  "description": "Observed value on this day (omitted when metric is missing)",
+                  "type": "string"
+                },
+                "goal_id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "bedtime_before",
+                    "wake_before",
+                    "sleep_min_at_least",
+                    "steps_at_least",
+                    "exercise_min_at_least",
+                    "custom"
+                  ],
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "goal_id",
+                "kind",
+                "title",
+                "value"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "has_ecg": {
+            "description": "Whether any ECG recording exists on this date",
+            "type": "boolean"
+          },
+          "heart_rate_avg": {
+            "description": "Daily heart rate average (bpm)",
+            "type": "number"
+          },
+          "heart_rate_max": {
+            "description": "Daily maximum heart rate (bpm)",
+            "type": "number"
+          },
+          "heart_rate_max_at": {
+            "description": "ISO-8601 local timestamp of earliest raw HR sample matching heart_rate_max (+/-0.5 bpm); omitted if no match",
+            "type": "string"
+          },
+          "hrv_sdnn_ms": {
+            "description": "Daily HRV SDNN average (ms)",
+            "type": "number"
+          },
+          "note": {
+            "description": "Optional note such as 'future_date'",
+            "type": "string"
+          },
+          "rem_min": {
+            "description": "Merged REM sleep duration (min)",
+            "type": "number"
+          },
+          "resp_rate": {
+            "description": "Daily respiratory rate average (/min)",
+            "type": "number"
+          },
+          "resting_hr_avg": {
+            "description": "Daily resting heart rate average (bpm)",
+            "type": "number"
+          },
+          "sleep_end": {
+            "description": "Latest asleep end ISO-8601 local timestamp in sleep window",
+            "type": "string"
+          },
+          "sleep_gap_filled_by": {
+            "description": "Secondary sleep source names that filled >30 min primary gaps (omitted when no gap fill occurred)",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "sleep_min": {
+            "description": "Merged total asleep duration in previous-day 18:00 to 12:00 window (min)",
+            "type": "number"
+          },
+          "sleep_sessions": {
+            "description": "Sleep sessions split when gap between merged asleep intervals >= 60 min",
+            "items": {
+              "properties": {
+                "awake_count": {
+                  "description": "Number of merged awake stretches inside session",
+                  "type": "integer"
+                },
+                "awake_min": {
+                  "description": "Awake minutes inside session (omitted if absent)",
+                  "type": "number"
+                },
+                "core_min": {
+                  "description": "Core sleep minutes (omitted if absent)",
+                  "type": "number"
+                },
+                "deep_min": {
+                  "description": "Deep sleep minutes (omitted if absent)",
+                  "type": "number"
+                },
+                "end": {
+                  "description": "ISO-8601 local end time",
+                  "type": "string"
+                },
+                "rem_min": {
+                  "description": "REM sleep minutes (omitted if absent)",
+                  "type": "number"
+                },
+                "sleep_min": {
+                  "description": "Merged asleep duration in minutes",
+                  "type": "number"
+                },
+                "start": {
+                  "description": "ISO-8601 local start time",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "start",
+                "end",
+                "sleep_min",
+                "awake_count"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "sleep_source": {
+            "description": "Primary sleep data source name used for this night's summary",
+            "type": "string"
+          },
+          "sleep_start": {
+            "description": "Earliest asleep ISO-8601 local timestamp in sleep window",
+            "type": "string"
+          },
+          "spo2_pct": {
+            "description": "Daily blood oxygen average as percentage (%, e.g. 96.5)",
+            "type": "number"
+          },
+          "steps": {
+            "description": "Daily total steps (count); partial for today",
+            "type": "number"
+          },
+          "vo2max": {
+            "description": "Daily VO2 max average (ml/kg·min)",
+            "type": "number"
+          },
+          "walking_hr_avg": {
+            "description": "Daily walking heart rate average (bpm)",
+            "type": "number"
+          },
+          "water_ml": {
+            "description": "Daily dietary water total (mL)",
+            "type": "number"
+          },
+          "weight_kg": {
+            "description": "Daily body mass average (kg)",
+            "type": "number"
+          },
+          "workouts": {
+            "description": "Workouts started on this date",
+            "items": {
+              "properties": {
+                "active_kcal": {
+                  "description": "Active energy burned in kcal (omitted if absent)",
+                  "type": "number"
+                },
+                "end": {
+                  "description": "ISO-8601 local end time",
+                  "type": "string"
+                },
+                "has_route": {
+                  "description": "Whether GPS route points exist",
+                  "type": "boolean"
+                },
+                "hr_avg": {
+                  "description": "Average heart rate in bpm (omitted if absent)",
+                  "type": "number"
+                },
+                "hr_max": {
+                  "description": "Maximum heart rate in bpm (omitted if absent)",
+                  "type": "number"
+                },
+                "km": {
+                  "description": "Distance in kilometers (omitted if absent)",
+                  "type": "number"
+                },
+                "minutes": {
+                  "description": "Workout duration in minutes",
+                  "type": "number"
+                },
+                "start": {
+                  "description": "ISO-8601 local start time",
+                  "type": "string"
+                },
+                "type": {
+                  "description": "HealthKit HKWorkoutActivityType numeric code",
+                  "type": "integer"
+                },
+                "type_name": {
+                  "description": "Localized workout activity name",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "type_name",
+                "start",
+                "end",
+                "minutes",
+                "has_route"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "date",
+          "generated_at",
+          "workouts",
+          "has_ecg"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Use to drill down into second-level raw samples or time-bucketed series for one metric on a single date (e.g., exact heart rate curve during a workout or morning window). Blood oxygen ('spo2') values are always returned as percentages (%, e.g. 96.5, never 0.965). Default limit is 200 and hard cap is 1000 points; if more points exist, truncated=true with total_count and full-window stats—narrow from_time/to_time or use a coarser bucket ('1m', '5m', '15m'). Missing stats/samples mean no record exists, never 0.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "bucket": {
+            "default": "raw",
+            "description": "Aggregation granularity. 'raw' returns individual samples {t, end_t?, value, source}; '1m'/'5m'/'15m' returns time buckets {t, min, max, avg, count}.",
+            "enum": [
+              "raw",
+              "1m",
+              "5m",
+              "15m"
+            ],
+            "type": "string"
+          },
+          "date": {
+            "description": "Local calendar date in YYYY-MM-DD format.",
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          },
+          "from_time": {
+            "default": "00:00",
+            "description": "Inclusive start time in HH:MM (00:00-23:59). Defaults to 00:00.",
+            "pattern": "^\\d{2}:\\d{2}$",
+            "type": "string"
+          },
+          "limit": {
+            "default": 200,
+            "description": "Maximum number of returned samples or buckets (default 200, capped at 1000).",
+            "maximum": 1000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "metric": {
+            "description": "Metric short name (heart_rate, resting_hr, hrv, spo2, resp_rate, steps, active_energy, weight, vo2max, walking_hr, exercise_min, bp_sys, bp_dia, water, daylight) or full HKQuantityTypeIdentifier* string.",
+            "type": "string"
+          },
+          "to_time": {
+            "default": "24:00",
+            "description": "Exclusive end time in HH:MM (00:01-24:00). Defaults to 24:00.",
+            "pattern": "^\\d{2}:\\d{2}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "metric",
+          "date"
+        ],
+        "type": "object"
+      },
+      "name": "get_metric_series",
+      "outputSchema": {
+        "properties": {
+          "bucket": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "metric": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "samples": {
+            "items": {
+              "properties": {
+                "avg": {
+                  "type": "number"
+                },
+                "count": {
+                  "type": "integer"
+                },
+                "end_t": {
+                  "type": "string"
+                },
+                "max": {
+                  "type": "number"
+                },
+                "min": {
+                  "type": "number"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "t": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "t"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "stats": {
+            "properties": {
+              "avg": {
+                "type": "number"
+              },
+              "count": {
+                "type": "integer"
+              },
+              "max": {
+                "type": "number"
+              },
+              "max_at": {
+                "type": "string"
+              },
+              "min": {
+                "type": "number"
+              },
+              "min_at": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "count",
+              "min",
+              "max",
+              "avg",
+              "max_at",
+              "min_at"
+            ],
+            "type": "object"
+          },
+          "to": {
+            "type": "string"
+          },
+          "total_count": {
+            "type": "integer"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "unit": {
+            "description": "Unit of values (e.g. bpm, %, ms, kg)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "metric",
+          "unit",
+          "date",
+          "from",
+          "to",
+          "bucket",
+          "samples",
+          "truncated",
+          "total_count"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Use to inspect minute-by-minute sleep stages (deep, rem, core, awake, in_bed, asleep) across all sources, the selected primary_source, merged sleep_sessions (split when asleep gap >= 60 min), and ignored anomalous sources for one sleep attribution date. When multiple devices record the same night, summary stage minutes come from primary_source (with >30 min gaps optionally filled by secondary sources in sleep_gap_filled_by) so stages are never double-counted; each interval includes 'used' (true/false) indicating whether it contributed to the summary. The attribution window runs from 18:00 the previous local day through 12:00 on 'date'; daytime naps (12:00-18:00) are outside every day's window and excluded. All durations are in minutes. Missing sleep fields mean no asleep stage was recorded (e.g., in_bed only), never 0.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "description": "Sleep attribution date in YYYY-MM-DD format (window: prev day 18:00 to date 12:00).",
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date"
+        ],
+        "type": "object"
+      },
+      "name": "get_sleep_stages",
+      "outputSchema": {
+        "properties": {
+          "awake_count": {
+            "type": "integer"
+          },
+          "awake_min": {
+            "type": "number"
+          },
+          "core_min": {
+            "type": "number"
+          },
+          "date": {
+            "type": "string"
+          },
+          "deep_min": {
+            "type": "number"
+          },
+          "ignored_sources": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "intervals": {
+            "items": {
+              "properties": {
+                "end": {
+                  "type": "string"
+                },
+                "minutes": {
+                  "type": "number"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "stage": {
+                  "type": "string"
+                },
+                "start": {
+                  "type": "string"
+                },
+                "used": {
+                  "description": "Whether this interval was counted into the nightly summary",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "start",
+                "end",
+                "stage",
+                "minutes",
+                "source",
+                "used"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "note": {
+            "type": "string"
+          },
+          "primary_source": {
+            "description": "Primary sleep data source selected for this night",
+            "type": "string"
+          },
+          "rem_min": {
+            "type": "number"
+          },
+          "sleep_end": {
+            "type": "string"
+          },
+          "sleep_gap_filled_by": {
+            "description": "Secondary source names used to fill >30 min primary gaps (omitted if none)",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "sleep_min": {
+            "type": "number"
+          },
+          "sleep_sessions": {
+            "items": {
+              "properties": {
+                "awake_count": {
+                  "description": "Number of merged awake stretches inside session",
+                  "type": "integer"
+                },
+                "awake_min": {
+                  "description": "Awake minutes inside session (omitted if absent)",
+                  "type": "number"
+                },
+                "core_min": {
+                  "description": "Core sleep minutes (omitted if absent)",
+                  "type": "number"
+                },
+                "deep_min": {
+                  "description": "Deep sleep minutes (omitted if absent)",
+                  "type": "number"
+                },
+                "end": {
+                  "description": "ISO-8601 local end time",
+                  "type": "string"
+                },
+                "rem_min": {
+                  "description": "REM sleep minutes (omitted if absent)",
+                  "type": "number"
+                },
+                "sleep_min": {
+                  "description": "Merged asleep duration in minutes",
+                  "type": "number"
+                },
+                "start": {
+                  "description": "ISO-8601 local start time",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "start",
+                "end",
+                "sleep_min",
+                "awake_count"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "sleep_start": {
+            "type": "string"
+          },
+          "window_end": {
+            "type": "string"
+          },
+          "window_start": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "window_start",
+          "window_end",
+          "intervals",
+          "ignored_sources"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Use to list workouts in reverse chronological order, optionally filtered by date range and activity_type. Returns duration (minutes), active_kcal (kcal), hr_avg/hr_max (bpm), km, and has_route. Default limit is 30 and hard cap is 100; truncated=true with total_count indicates more matching workouts exist. Missing workout metrics mean not recorded, never 0.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "activity_type": {
+            "description": "Optional filter: short name (cycling, hiit, hiking, running, strength, swimming, tennis, walking, yoga) or numeric HKWorkoutActivityType code (e.g. '37').",
+            "type": "string"
+          },
+          "from_date": {
+            "description": "Optional inclusive start date (YYYY-MM-DD).",
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "description": "Maximum workouts to return (default 30, capped at 100).",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "to_date": {
+            "description": "Optional inclusive end date (YYYY-MM-DD).",
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "list_workouts",
+      "outputSchema": {
+        "properties": {
+          "activity_type": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "total_count": {
+            "type": "integer"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "workouts": {
+            "items": {
+              "properties": {
+                "active_kcal": {
+                  "description": "Active energy burned in kcal (omitted if absent)",
+                  "type": "number"
+                },
+                "end": {
+                  "description": "ISO-8601 local end time",
+                  "type": "string"
+                },
+                "has_route": {
+                  "description": "Whether GPS route points exist",
+                  "type": "boolean"
+                },
+                "hr_avg": {
+                  "description": "Average heart rate in bpm (omitted if absent)",
+                  "type": "number"
+                },
+                "hr_max": {
+                  "description": "Maximum heart rate in bpm (omitted if absent)",
+                  "type": "number"
+                },
+                "km": {
+                  "description": "Distance in kilometers (omitted if absent)",
+                  "type": "number"
+                },
+                "minutes": {
+                  "description": "Workout duration in minutes",
+                  "type": "number"
+                },
+                "start": {
+                  "description": "ISO-8601 local start time",
+                  "type": "string"
+                },
+                "type": {
+                  "description": "HealthKit HKWorkoutActivityType numeric code",
+                  "type": "integer"
+                },
+                "type_name": {
+                  "description": "Localized workout activity name",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "type_name",
+                "start",
+                "end",
+                "minutes",
+                "has_route"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "workouts",
+          "total_count",
+          "truncated"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Use to compare daily summary metrics across weeks or months (maximum 366 days inclusive per call). Optionally pass 'metrics' field whitelist (e.g. ['resting_hr_avg', 'hrv_sdnn_ms', 'sleep_min', 'deep_min']; short aliases like 'resting_hr', 'hrv', 'spo2', 'weight' are also accepted) to keep output compact. Units match daily/*.json (spo2_pct is percent, e.g. 96.5; heart rate bpm; HRV ms; sleep min). Missing fields mean no record was synced for that day, never 0.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "from_date": {
+            "description": "Inclusive start date in YYYY-MM-DD format.",
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          },
+          "metrics": {
+            "description": "Optional list of daily/*.json field names to include. Omit to return all fields. Fields: steps, active_kcal, exercise_min, resting_hr_avg, hrv_sdnn_ms, walking_hr_avg, heart_rate_avg, heart_rate_max, heart_rate_max_at, spo2_pct, resp_rate, vo2max, weight_kg, bp_sys, bp_dia, water_ml, daylight_min, sleep_min, sleep_start, sleep_end, deep_min, rem_min, core_min, awake_min, awake_count, sleep_sessions, sleep_source, sleep_gap_filled_by, workouts. Aliases: resting_hr, hrv, spo2, weight, bedtime (=sleep_start), wake_time (=sleep_end), sleep (all sleep fields).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "to_date": {
+            "description": "Inclusive end date in YYYY-MM-DD format. Range cannot exceed 366 days.",
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from_date",
+          "to_date"
+        ],
+        "type": "object"
+      },
+      "name": "query_daily_range",
+      "outputSchema": {
+        "properties": {
+          "days": {
+            "items": {
+              "properties": {
+                "active_kcal": {
+                  "description": "Daily active energy burned (kcal); partial for today",
+                  "type": "number"
+                },
+                "awake_count": {
+                  "description": "Number of merged awake stretches between sleep_start and sleep_end",
+                  "type": "integer"
+                },
+                "awake_min": {
+                  "description": "Merged awake duration between sleep_start and sleep_end (min)",
+                  "type": "number"
+                },
+                "bp_dia": {
+                  "description": "Daily diastolic blood pressure average (mmHg)",
+                  "type": "number"
+                },
+                "bp_sys": {
+                  "description": "Daily systolic blood pressure average (mmHg)",
+                  "type": "number"
+                },
+                "core_min": {
+                  "description": "Merged core sleep duration (min)",
+                  "type": "number"
+                },
+                "date": {
+                  "description": "Civil calendar date YYYY-MM-DD",
+                  "type": "string"
+                },
+                "daylight_min": {
+                  "description": "Daily time in daylight total (min)",
+                  "type": "number"
+                },
+                "deep_min": {
+                  "description": "Merged deep sleep duration (min)",
+                  "type": "number"
+                },
+                "exercise_min": {
+                  "description": "Daily Apple Exercise minutes (min); partial for today",
+                  "type": "number"
+                },
+                "generated_at": {
+                  "description": "ISO-8601 local generation timestamp",
+                  "type": "string"
+                },
+                "heart_rate_avg": {
+                  "description": "Daily heart rate average (bpm)",
+                  "type": "number"
+                },
+                "heart_rate_max": {
+                  "description": "Daily maximum heart rate (bpm)",
+                  "type": "number"
+                },
+                "heart_rate_max_at": {
+                  "description": "ISO-8601 local timestamp of earliest raw HR sample matching heart_rate_max (+/-0.5 bpm); omitted if no match",
+                  "type": "string"
+                },
+                "hrv_sdnn_ms": {
+                  "description": "Daily HRV SDNN average (ms)",
+                  "type": "number"
+                },
+                "rem_min": {
+                  "description": "Merged REM sleep duration (min)",
+                  "type": "number"
+                },
+                "resp_rate": {
+                  "description": "Daily respiratory rate average (/min)",
+                  "type": "number"
+                },
+                "resting_hr_avg": {
+                  "description": "Daily resting heart rate average (bpm)",
+                  "type": "number"
+                },
+                "sleep_end": {
+                  "description": "Latest asleep end ISO-8601 local timestamp in sleep window",
+                  "type": "string"
+                },
+                "sleep_gap_filled_by": {
+                  "description": "Secondary sleep source names that filled >30 min primary gaps (omitted when no gap fill occurred)",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "sleep_min": {
+                  "description": "Merged total asleep duration in previous-day 18:00 to 12:00 window (min)",
+                  "type": "number"
+                },
+                "sleep_sessions": {
+                  "description": "Sleep sessions split when gap between merged asleep intervals >= 60 min",
+                  "items": {
+                    "properties": {
+                      "awake_count": {
+                        "description": "Number of merged awake stretches inside session",
+                        "type": "integer"
+                      },
+                      "awake_min": {
+                        "description": "Awake minutes inside session (omitted if absent)",
+                        "type": "number"
+                      },
+                      "core_min": {
+                        "description": "Core sleep minutes (omitted if absent)",
+                        "type": "number"
+                      },
+                      "deep_min": {
+                        "description": "Deep sleep minutes (omitted if absent)",
+                        "type": "number"
+                      },
+                      "end": {
+                        "description": "ISO-8601 local end time",
+                        "type": "string"
+                      },
+                      "rem_min": {
+                        "description": "REM sleep minutes (omitted if absent)",
+                        "type": "number"
+                      },
+                      "sleep_min": {
+                        "description": "Merged asleep duration in minutes",
+                        "type": "number"
+                      },
+                      "start": {
+                        "description": "ISO-8601 local start time",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "start",
+                      "end",
+                      "sleep_min",
+                      "awake_count"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "sleep_source": {
+                  "description": "Primary sleep data source name used for this night's summary",
+                  "type": "string"
+                },
+                "sleep_start": {
+                  "description": "Earliest asleep ISO-8601 local timestamp in sleep window",
+                  "type": "string"
+                },
+                "spo2_pct": {
+                  "description": "Daily blood oxygen average as percentage (%, e.g. 96.5)",
+                  "type": "number"
+                },
+                "steps": {
+                  "description": "Daily total steps (count); partial for today",
+                  "type": "number"
+                },
+                "vo2max": {
+                  "description": "Daily VO2 max average (ml/kg·min)",
+                  "type": "number"
+                },
+                "walking_hr_avg": {
+                  "description": "Daily walking heart rate average (bpm)",
+                  "type": "number"
+                },
+                "water_ml": {
+                  "description": "Daily dietary water total (mL)",
+                  "type": "number"
+                },
+                "weight_kg": {
+                  "description": "Daily body mass average (kg)",
+                  "type": "number"
+                },
+                "workouts": {
+                  "description": "Workouts started on this date",
+                  "items": {
+                    "properties": {
+                      "active_kcal": {
+                        "description": "Active energy burned in kcal (omitted if absent)",
+                        "type": "number"
+                      },
+                      "end": {
+                        "description": "ISO-8601 local end time",
+                        "type": "string"
+                      },
+                      "has_route": {
+                        "description": "Whether GPS route points exist",
+                        "type": "boolean"
+                      },
+                      "hr_avg": {
+                        "description": "Average heart rate in bpm (omitted if absent)",
+                        "type": "number"
+                      },
+                      "hr_max": {
+                        "description": "Maximum heart rate in bpm (omitted if absent)",
+                        "type": "number"
+                      },
+                      "km": {
+                        "description": "Distance in kilometers (omitted if absent)",
+                        "type": "number"
+                      },
+                      "minutes": {
+                        "description": "Workout duration in minutes",
+                        "type": "number"
+                      },
+                      "start": {
+                        "description": "ISO-8601 local start time",
+                        "type": "string"
+                      },
+                      "type": {
+                        "description": "HealthKit HKWorkoutActivityType numeric code",
+                        "type": "integer"
+                      },
+                      "type_name": {
+                        "description": "Localized workout activity name",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "type_name",
+                      "start",
+                      "end",
+                      "minutes",
+                      "has_route"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "date"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "from": {
+            "type": "string"
+          },
+          "metrics": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "to": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "days"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Read-only tool to list logged non-health life context events (alcohol, illness, travel, medication, training, stress, caffeine, meal, other) from events/YYYY-MM.jsonl within an inclusive date range (maximum 366 days). Check this when explaining unusual sleep, heart rate, or HRV changes. Deleted events are excluded and malformed lines are safely skipped and counted in skipped_lines. Non-diagnostic.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "from_date": {
+            "description": "Inclusive start date in YYYY-MM-DD format.",
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          },
+          "kind": {
+            "description": "Optional event kind filter (alcohol, illness, travel, medication, training, stress, caffeine, meal, other).",
+            "enum": [
+              "alcohol",
+              "illness",
+              "travel",
+              "medication",
+              "training",
+              "stress",
+              "caffeine",
+              "meal",
+              "other"
+            ],
+            "type": "string"
+          },
+          "to_date": {
+            "description": "Inclusive end date in YYYY-MM-DD format (maximum 366 days inclusive).",
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from_date",
+          "to_date"
+        ],
+        "type": "object"
+      },
+      "name": "list_events",
+      "outputSchema": {
+        "properties": {
+          "events": {
+            "items": {
+              "properties": {
+                "created_at": {
+                  "description": "ISO-8601 local creation timestamp",
+                  "type": "string"
+                },
+                "date": {
+                  "description": "Event start date in YYYY-MM-DD (export timezone)",
+                  "type": "string"
+                },
+                "end_date": {
+                  "description": "Optional inclusive end date YYYY-MM-DD for multi-day events",
+                  "type": "string"
+                },
+                "id": {
+                  "description": "Unique event ID (e.g. evt_20261121_7f3a9c2b)",
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "alcohol",
+                    "illness",
+                    "travel",
+                    "medication",
+                    "training",
+                    "stress",
+                    "caffeine",
+                    "meal",
+                    "other"
+                  ],
+                  "type": "string"
+                },
+                "note": {
+                  "description": "Optional detail note (<= 1000 chars)",
+                  "type": "string"
+                },
+                "source": {
+                  "enum": [
+                    "agent",
+                    "user",
+                    "app"
+                  ],
+                  "type": "string"
+                },
+                "time": {
+                  "description": "Optional local clock time HH:MM",
+                  "type": "string"
+                },
+                "title": {
+                  "description": "Short event summary (<= 120 chars)",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "date",
+                "kind",
+                "title",
+                "source",
+                "created_at"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "from_date": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "skipped_lines": {
+            "description": "Number of malformed JSONL lines skipped while reading",
+            "type": "integer"
+          },
+          "to_date": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "from_date",
+          "to_date",
+          "events",
+          "skipped_lines"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Read-only tool to list the user's personal health goals from goals.json along with automatic 7-day achievement counts, daily checks, and current consecutive streak computed from daily health summaries (custom goals are displayed without automatic evaluation). Missing daily metrics are never treated as 0. Non-diagnostic.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "include_inactive": {
+            "default": false,
+            "description": "When true, includes deactivated goals alongside active goals. Defaults to false.",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "name": "list_goals",
+      "outputSchema": {
+        "properties": {
+          "as_of": {
+            "description": "Reference local date YYYY-MM-DD for 7-day window and streak",
+            "type": "string"
+          },
+          "goals": {
+            "items": {
+              "properties": {
+                "achieved_7d": {
+                  "type": "integer"
+                },
+                "active": {
+                  "type": "boolean"
+                },
+                "auto_evaluated": {
+                  "type": "boolean"
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "current_streak": {
+                  "type": "integer"
+                },
+                "evaluated_7d": {
+                  "type": "integer"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "recent_days": {
+                  "items": {
+                    "properties": {
+                      "achieved": {
+                        "type": "boolean"
+                      },
+                      "actual": {
+                        "type": "string"
+                      },
+                      "date": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "date"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "value",
+                "title",
+                "active",
+                "created_at",
+                "updated_at",
+                "auto_evaluated"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "as_of",
+          "goals"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Write tool to append a life context event (such as alcohol, illness, travel, medication change, training plan, stress, caffeine, or meal) to events/YYYY-MM.jsonl in the user's archive folder. Use ONLY to record life events the user explicitly tells you about, and ALWAYS confirm with the user before recording. Never write health measurements or numeric vital metrics, never modifies Apple Health or health.sqlite, and never make medical diagnoses.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "description": "Event start date in YYYY-MM-DD (export timezone).",
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          },
+          "end_date": {
+            "description": "Optional inclusive end date in YYYY-MM-DD (>= date) for multi-day events.",
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          },
+          "kind": {
+            "description": "Event category (alcohol, illness, travel, medication, training, stress, caffeine, meal, other).",
+            "enum": [
+              "alcohol",
+              "illness",
+              "travel",
+              "medication",
+              "training",
+              "stress",
+              "caffeine",
+              "meal",
+              "other"
+            ],
+            "type": "string"
+          },
+          "note": {
+            "description": "Optional extra details (max 1000 characters).",
+            "maxLength": 1000,
+            "type": "string"
+          },
+          "time": {
+            "description": "Optional local time in HH:MM (00:00-23:59).",
+            "pattern": "^\\d{2}:\\d{2}$",
+            "type": "string"
+          },
+          "title": {
+            "description": "Short event title (non-empty, max 120 characters).",
+            "maxLength": 120,
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "kind",
+          "title"
+        ],
+        "type": "object"
+      },
+      "name": "log_event",
+      "outputSchema": {
+        "properties": {
+          "created_at": {
+            "description": "ISO-8601 local creation timestamp",
+            "type": "string"
+          },
+          "date": {
+            "description": "Event start date in YYYY-MM-DD (export timezone)",
+            "type": "string"
+          },
+          "end_date": {
+            "description": "Optional inclusive end date YYYY-MM-DD for multi-day events",
+            "type": "string"
+          },
+          "id": {
+            "description": "Unique event ID (e.g. evt_20261121_7f3a9c2b)",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "alcohol",
+              "illness",
+              "travel",
+              "medication",
+              "training",
+              "stress",
+              "caffeine",
+              "meal",
+              "other"
+            ],
+            "type": "string"
+          },
+          "note": {
+            "description": "Optional detail note (<= 1000 chars)",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "agent",
+              "user",
+              "app"
+            ],
+            "type": "string"
+          },
+          "time": {
+            "description": "Optional local clock time HH:MM",
+            "type": "string"
+          },
+          "title": {
+            "description": "Short event summary (<= 120 chars)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "kind",
+          "title",
+          "source",
+          "created_at"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Write tool to delete a previously logged life context event by appending a tombstone record to events/YYYY-MM.jsonl without rewriting prior lines. Use ONLY when the user explicitly asks to remove a logged event, and confirm with the user before deleting. Never modifies Apple Health, health.sqlite, or raw health metrics, and never makes medical diagnoses.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "ID of the life event to delete (from log_event or list_events).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "name": "delete_event",
+      "outputSchema": {
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          },
+          "deleted_at": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "deleted",
+          "deleted_at"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Write tool to create or update a personal goal in goals.json (if an active goal of the same kind already exists, it is updated instead of duplicated). Use ONLY to record goals the user explicitly tells you they want to track, and ALWAYS confirm with the user before saving. Never write health measurements or modify Apple Health or health.sqlite, and never make medical diagnoses.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "description": "Goal kind (bedtime_before, wake_before, sleep_min_at_least, steps_at_least, exercise_min_at_least, custom). Auto-evaluated kinds: bedtime_before (HH:MM), wake_before (HH:MM), sleep_min_at_least (minutes), steps_at_least (steps), exercise_min_at_least (minutes). custom is display-only.",
+            "enum": [
+              "bedtime_before",
+              "wake_before",
+              "sleep_min_at_least",
+              "steps_at_least",
+              "exercise_min_at_least",
+              "custom"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "description": "Optional display title (max 120 characters). Auto-generated if omitted.",
+            "maxLength": 120,
+            "type": "string"
+          },
+          "value": {
+            "description": "Target value string: HH:MM for bedtime_before/wake_before (e.g. '00:30'), numeric string for *_at_least (e.g. '420', '8000', '30'), or descriptive text for custom.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "type": "object"
+      },
+      "name": "set_goal",
+      "outputSchema": {
+        "properties": {
+          "goal": {
+            "properties": {
+              "active": {
+                "type": "boolean"
+              },
+              "created_at": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "bedtime_before",
+                  "wake_before",
+                  "sleep_min_at_least",
+                  "steps_at_least",
+                  "exercise_min_at_least",
+                  "custom"
+                ],
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "updated_at": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "value",
+              "title",
+              "active",
+              "created_at",
+              "updated_at"
+            ],
+            "type": "object"
+          },
+          "updated": {
+            "description": "True if an existing active goal of the same kind was updated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "goal",
+          "updated"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Write tool to mark an active goal in goals.json as inactive. Use ONLY when the user explicitly asks to stop or pause tracking a goal, and confirm with the user before deactivating. Never modifies Apple Health, health.sqlite, or raw health data, and never makes medical diagnoses.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Goal ID to deactivate (from set_goal or list_goals).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "name": "deactivate_goal",
+      "outputSchema": {
+        "properties": {
+          "goal": {
+            "properties": {
+              "active": {
+                "type": "boolean"
+              },
+              "created_at": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "bedtime_before",
+                  "wake_before",
+                  "sleep_min_at_least",
+                  "steps_at_least",
+                  "exercise_min_at_least",
+                  "custom"
+                ],
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "updated_at": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "value",
+              "title",
+              "active",
+              "created_at",
+              "updated_at"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}
