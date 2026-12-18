@@ -24,7 +24,7 @@ Once it is connected, your AI client can answer questions from your own Apple He
 ### Claude Code
 
 ```sh
-claude mcp add --scope user healthdock -- npx -y healthdock-mcp
+claude mcp add --scope user healthdock -- npx -y github:zhangxingyi-sudo/healthdock-mcp
 ```
 
 ### Claude Desktop
@@ -36,7 +36,7 @@ Add to `claude_desktop_config.json`:
   "mcpServers": {
     "healthdock": {
       "command": "npx",
-      "args": ["-y", "healthdock-mcp"]
+      "args": ["-y", "github:zhangxingyi-sudo/healthdock-mcp"]
     }
   }
 }
@@ -51,7 +51,7 @@ Add to `~/.cursor/mcp.json`:
   "mcpServers": {
     "healthdock": {
       "command": "npx",
-      "args": ["-y", "healthdock-mcp"]
+      "args": ["-y", "github:zhangxingyi-sudo/healthdock-mcp"]
     }
   }
 }
@@ -64,7 +64,7 @@ Add to `~/.codex/config.toml`:
 ```toml
 [mcp_servers.healthdock]
 command = "npx"
-args = ["-y", "healthdock-mcp"]
+args = ["-y", "github:zhangxingyi-sudo/healthdock-mcp"]
 ```
 
 ### Without Node
@@ -126,7 +126,7 @@ The app also provides six prompt templates:
 Check your setup with:
 
 ```sh
-npx -y healthdock-mcp --doctor
+npx -y github:zhangxingyi-sudo/healthdock-mcp --doctor
 ```
 
 It prints the platform, the paths it checked, whether the app was found, and what to do next.
@@ -139,7 +139,7 @@ The launcher does not read, store or send any health data. It makes no network r
 
 - **HealthDock for Mac is not installed.** Install it from the [Mac App Store](https://apps.apple.com/app/apple-store/id6835271429?pt=129807629&ct=github&mt=8), then restart your AI client.
 - **The app is installed somewhere else.** Set `HEALTHDOCK_APP` to the path of `HealthDock.app` in your client's MCP config (`"env": { "HEALTHDOCK_APP": "..." }`), or use the [Without Node](#without-node) setup with the full path.
-- **Tools show up, but every call returns install steps.** The launcher could not find the app and is in setup-instructions mode. Run `npx -y healthdock-mcp --doctor` to see why.
+- **Tools show up, but every call returns install steps.** The launcher could not find the app and is in setup-instructions mode. Run `npx -y github:zhangxingyi-sudo/healthdock-mcp --doctor` to see why.
 - **You are not on macOS.** HealthDock only supports macOS. On other platforms the launcher always runs in setup-instructions mode.
 
 ## Disclaimer
