@@ -14,10 +14,10 @@ const HELP = `healthdock-mcp ${version}
 Launcher for the local Apple Health MCP server in HealthDock for Mac.
 
 Usage:
-  npx -y healthdock-mcp [args...]   Start the MCP server over stdio (extra args are passed to the app)
-  npx -y healthdock-mcp --doctor    Check whether HealthDock for Mac can be found
-  npx -y healthdock-mcp --version   Print the launcher version
-  npx -y healthdock-mcp --help      Show this help
+  npx -y github:zhangxingyi-sudo/healthdock-mcp [args...]   Start the MCP server over stdio (extra args are passed to the app)
+  npx -y github:zhangxingyi-sudo/healthdock-mcp --doctor    Check whether HealthDock for Mac can be found
+  npx -y github:zhangxingyi-sudo/healthdock-mcp --version   Print the launcher version
+  npx -y github:zhangxingyi-sudo/healthdock-mcp --help      Show this help
 
 Environment:
   HEALTHDOCK_APP   Path to HealthDock.app or to its executable, if not in /Applications or ~/Applications
@@ -36,7 +36,7 @@ function doctor() {
     '',
   ];
   if (r.found) {
-    lines.push('Next step: add "npx -y healthdock-mcp" as an MCP server in your AI client, then restart it.');
+    lines.push('Next step: add "npx -y github:zhangxingyi-sudo/healthdock-mcp" as an MCP server in your AI client, then restart it.');
   } else {
     lines.push(`Reason: ${r.reason}.`);
     if (r.envError) lines.push('Fix or unset HEALTHDOCK_APP, or:');
