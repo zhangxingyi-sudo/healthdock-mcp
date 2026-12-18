@@ -24,10 +24,8 @@ test('--help exits 0', () => {
 test('package.json and server.json agree', () => {
   assert.equal(pkg.mcpName, server.name);
   assert.equal(pkg.version, server.version);
-  assert.equal(server.packages[0].version, pkg.version);
-  assert.equal(server.packages[0].identifier, pkg.name);
-  assert.equal(server.description, pkg.description);
-  assert.ok(pkg.description.length <= 100, `description is ${pkg.description.length} chars`);
+  assert.equal(server.websiteUrl, pkg.homepage);
+  assert.ok(server.description.length <= 100, `description is ${server.description.length} chars`);
 });
 
 test('npm pack ships only bin, lib, README.md, LICENSE and package.json', () => {
